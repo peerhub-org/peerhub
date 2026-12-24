@@ -2,6 +2,15 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.0.9] - 2026-12-24
+
+### Added
+
+### Changed
+
+### Fixed
+- Dependabot security update
+
 ## [2.0.8] - 2026-12-17
 
 ### Added
