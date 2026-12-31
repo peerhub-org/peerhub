@@ -2,6 +2,15 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.0.12] - 2026-12-31
+
+### Added
+- Automate Dependabot releases
+
+### Changed
+
+### Fixed
+
 ## [2.0.11] - 2026-12-31
 
 ### Added
