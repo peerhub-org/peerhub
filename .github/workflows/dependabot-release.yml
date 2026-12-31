@@ -1,0 +1,55 @@
+name: Dependabot release
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+concurrency:
+  group: dependabot-release-${{ github.event.pull_request.number || 'main' }}
+
+jobs:
+  release:
+    # The actor filter prevents a loop: the app's own push does not run this job again.
+    if: >-
+      github.event_name == 'push' ||
+      (github.event.pull_request.user.login == 'dependabot[bot]' &&
+      github.actor == 'dependabot[bot]')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Read update metadata
+        if: github.event_name == 'pull_request'
+        id: meta
+        uses: dependabot/fetch-metadata@v3
+
+      - name: Create app token
+        id: app
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ secrets.APP_CLIENT_ID }}
+          private-key: ${{ secrets.APP_PRIVATE_KEY }}
+
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          ref: main
+          fetch-depth: 0
+          token: ${{ steps.app.outputs.token }}
+
+      - name: Bump version and enable auto-merge
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+          PR: ${{ github.event.pull_request.number }}
+          # Major updates get the bump but wait for manual review.
+          AUTO_MERGE: ${{ steps.meta.outputs.update-type != 'version-update:semver-major' }}
+        run: |
+          git config user.name "peerhub-release[bot]"
+          git config user.email "peerhub-release[bot]@users.noreply.github.com"
+          cp scripts/release-dependabot.sh "$RUNNER_TEMP/release.sh"
+          bash "$RUNNER_TEMP/release.sh"
